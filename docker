@@ -1,0 +1,46 @@
+FROM php:8.1-apache
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    git \
+    curl \
+    libpng-dev \
+    libonig-dev \
+    libxml2-dev \
+    zip \
+    unzip \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+# Enable Apache modules
+RUN a2enmod rewrite headers
+
+# Install PHP extensions
+RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd
+
+# Install Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+# Set working directory
+WORKDIR /var/www/html
+
+# Copy application files
+COPY . .
+
+# Create necessary directories and set permissions
+RUN mkdir -p /var/www/html/data && \
+    touch /var/www/html/data/users.json && \
+    touch /var/www/html/error.log && \
+    chown -R www-data:www-data /var/www/html && \
+    chmod -R 755 /var/www/html && \
+    chmod 664 /var/www/html/data/users.json && \
+    chmod 664 /var/www/html/error.log
+
+# Configure Apache
+COPY apache-config.conf /etc/apache2/sites-available/000-default.conf
+
+# Expose port 10000 (Render's default port)
+EXPOSE 10000
+
+# Start Apache
+CMD ["apache2-foreground"]

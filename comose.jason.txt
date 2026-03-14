@@ -1,0 +1,11 @@
+{
+    "name": "telegram-bot/render-hosting",
+    "description": "Telegram Bot for Render.com",
+    "type": "project",
+    "require": {
+        "php": ">=7.4"
+    },
+    "scripts": {
+        "start": "php -S 0.0.0.0:10000 index.php"
+    }
+}
